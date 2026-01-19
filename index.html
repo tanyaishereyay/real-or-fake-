@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<link href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
+
+<head>
+  <title>Real or Fake</title>
+  <style>
+    body {
+      background: #111;
+      color: white;
+      font-family: "Zalando Sans Expanded", monospace;
+      text-align: center;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+    button {
+      font-family: "Zalando Sans Expanded", monospace;
+	  font-size: 24px;
+      padding: 15px 40px;
+      cursor: pointer;
+    }
+	#tutorialOverlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+    #tutorialBox {
+      background: #222;
+      padding: 15px 40px;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+      transform: scale(0.8) translateY(20px);
+      opacity: 0;
+      animation: popIn 0.35s ease-out forwards;
+    }
+    @keyframes popIn {
+    to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+    }
+    }
+  </style>
+</head>
+<body>
+
+<h1>🤖 Real or Fake?</h1>
+<p>Which one is real and which one is fake?</p>
+<button onclick="start()">Start Game</button>
+<button onclick="openTutorial()">How to Play</button>
+
+<div id="tutorialOverlay">
+  <div id="tutorialBox">
+    <h2>How to Play</h2>
+
+    <p> An image will appear.</p>
+    <p> Decide if it is REAL or FAKE.</p>
+    <p>✅ Get it right to gain points.</p>
+    <p>❌ Get it wrong and lose your streak.</p>
+
+    <button onclick="closeTutorial()">Got it!</button>
+  </div>
+</div>
+
+<p>Want to give some feedback? Answer this quick survey! https://forms.gle/hZuT1YnxFGPhyKdG9 </p>
+
+<script>
+function start() {
+  window.location.href = "game.html";
+}
+
+function openTutorial() {
+  const overlay = document.getElementById("tutorialOverlay");
+  overlay.style.display = "flex";
+
+  const box = document.getElementById("tutorialBox");
+  box.style.animation = "none";
+  box.offsetHeight; // reset animation
+  box.style.animation = "popIn 0.35s ease-out forwards";
+}
+
+function closeTutorial() {
+  document.getElementById("tutorialOverlay").style.display = "none";
+}
+</script>
+
+</body>
+</html>

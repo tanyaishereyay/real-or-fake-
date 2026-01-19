@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Real or Fake</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      background: #111;
+      color: white;
+      font-family: "Zalando Sans Expanded", monospace;
+      text-align: center;
+    }
+
+    button {
+      font-family: "Zalando Sans Expanded", monospace;
+      font-size: 24px;
+      padding: 15px 30px;
+      margin: 10px;
+      cursor: pointer;
+    }
+
+    #result {
+      font-size: 24px;
+      margin-top: 20px;
+    }
+
+    #gameImage {
+      width: 300px;
+      height: 300px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🤖 Real or Fake?</h1>
+
+<img id="gameImage" src="">
+
+<br>
+
+<button onclick="guess(true)">REAL</button>
+<button onclick="guess(false)">FAKE</button>
+
+<p id="result"></p>
+<p>Score: <span id="score">0</span></p>
+
+<p>Want to give some feedback? Answer this quick survey! https://forms.gle/hZuT1YnxFGPhyKdG9 </p>
+
+<!-- 🔊 AUDIO -->
+<audio id="realSound" src="real.mp3" preload="auto"></audio>
+<audio id="fakeSound" src="fake.mp3" preload="auto"></audio>
+
+<script>
+const realSound = document.getElementById("realSound");
+const fakeSound = document.getElementById("fakeSound");
+
+realSound.volume = 0.5;
+fakeSound.volume = 0.5;
+
+const items = [
+  { image: "https://imageio.forbes.com/specials-images/imageserve/5c76b7d331358e35dd2773a9/0x0.jpg?format=jpg&crop=4401,4401,x0,y0,safe&height=416&width=416&fit=bounds", real: true },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://www.famousbirthdays.com/headshots/justin-theroux-2.jpg", real: true },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://www.famousbirthdays.com/headshots/nicole-snooki-polizzi-5.jpg", real: true },
+  { image: "https://www.tedfass.com/wp-content/uploads/image-7-768x768.jpg", real: true },
+  { image: "https://media.allure.com/photos/58989751a08420c838db6734/1:1/w_2249,h_2249,c_limit/miranda-kerr-glowy-skin.jpg", real: true },
+  { image: "https://m.media-amazon.com/images/M/MV5BMjAxNjc0MjIyM15BMl5BanBnXkFtZTcwNTM2NDA4MQ@@._V1_FMjpg_UX1000_.jpg", real: true },
+  { image: "https://ntvb.tmsimg.com/assets/assets/219586_v9_bb.jpg?w=360&h=480", real: true },
+  { image: "https://www.televisionacademy.com/files/assets_r/containers/assets/bios/jessica-biel-2018-nom-450x600.jpg/b5e2de14bad4b89c8c8bb9ee6e1b47e1/jessica-biel-2018-nom-450x600.jpg", real: true },
+  { image: "https://res.cloudinary.com/icelandtours/g_auto,f_auto,c_fill,w_3840,q_auto:good/Bj_C3_B6rk_cbbcc6e1c8.jpg", real: true },
+  { image: "https://s3-us-west-1.amazonaws.com/member-portal-uploads-production/events/images/000/015/170/small/Rayheadshot.jpeg?1701970262", real: true },
+  { image: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Tyler_Perry.jpg/250px-Tyler_Perry.jpg", real: true },
+  { image: "https://hips.hearstapps.com/hmg-prod/images/peter-jackson-37009-1-402.jpg", real: true },
+  { image: "https://upload.wikimedia.org/wikipedia/commons/3/32/Golshifteh_Farahani_C%C3%A9sar_2018_%28cropped%29.jpg", real: true },
+  { image: "https://ntvb.tmsimg.com/assets/assets/504648_v9_bb.jpg?w=360&h=480", real: true },
+  { image: "https://m.media-amazon.com/images/M/MV5BNTk1OTUxMzIzMV5BMl5BanBnXkFtZTcwMzMxMjI0Nw@@._V1_.jpg", real: true },
+  { image: "https://media.themoviedb.org/t/p/w235_and_h235_face/9gztOAk27dpZVspSJpb27ek7LlT.jpg", real: true },
+  { image: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Julia_Louis-Dreyfus_in_2007.jpg/250px-Julia_Louis-Dreyfus_in_2007.jpg", real: true },
+  { image: "https://static.wikia.nocookie.net/dexter/images/7/78/Julia-Jones.jpg/revision/latest/scale-to-width-down/300?cb=20210111230832", real: true },
+  { image: "https://images.squarespace-cdn.com/content/v1/5a1bacd79f8dce42bdccfcd3/1591971535808-FIGE03OHSE1W75XX10K0/MV5BZGMzZmQ4OGUtYjc0Zi00Y2I0LTg1OTctZmFlYWEyOGVkZTI1XkEyXkFqcGdeQXVyMjQwMDg0Ng%40%40._V1_.jpg", real: true },
+  { image: "https://i.pinimg.com/474x/42/de/0d/42de0dcffbf6a0a231fc02f1e8ef07a5.jpg", real: true },
+  { image: "https://jococruise.com/wp-content/uploads/2018/11/DanteBasco2.jpg", real: true },
+  { image: "https://www.gyadentalcenter.com/wp-content/uploads/2022/06/nancy-ajram-smile-veneers-celebrity-veneers.jpg", real: true },
+  { image: "https://i.pinimg.com/736x/97/00/5e/97005e66865a3df2020fb2c10013387b.jpg", real: true },
+  { image: "https://images.hellomagazine.com/horizon/square/6a4cf27ce196-mel-gibson-new-photos-force-a-double-take-wait-until-you-see-why.jpg", real: true },
+  { image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRIYRxNnFkluJdMCq_n06UB-y-oI6M2rFHImw&s", real: true },
+  { image: "https://cloudimages2.broadwayworld.com/upload10/418926/tn-500_wm400159774.jpg?format=auto&width=600", real: true },
+  { image: "https://i.guim.co.uk/img/media/b50b0a7d6f634eb6811055a3b4f5089243d8aa28/546_20_3843_2307/master/3843.jpg?width=1200&height=1200&quality=85&auto=format&fit=crop&s=fb9b233c592c0549a5e3f941979403d3", real: true },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  { image: "https://thispersondoesnotexist.com/", real: false },
+  
+  
+
+  
+];
+
+let currentItem;
+let score = 0;
+
+function newItem() {
+  currentItem = items[Math.floor(Math.random() * items.length)];
+  document.getElementById("gameImage").src = currentItem.image;
+  document.getElementById("result").innerText = "";
+}
+
+function guess(choice) {
+  if (choice === currentItem.real) {
+    score++;
+
+    if (currentItem.real) {
+      realSound.currentTime = 0;
+      realSound.play();
+    } else {
+      fakeSound.currentTime = 0;
+      fakeSound.play();
+    }
+
+    result.innerText = "✅ Correct!";
+  } else {
+    result.innerText =
+      currentItem.real ? "❌ Wrong! It was REAL" : "❌ Wrong! It was FAKE";
+  }
+
+  document.getElementById("score").innerText = score;
+  setTimeout(newItem, 1200);
+}
+
+newItem();
+</script>
+
+</body>
+</html>
